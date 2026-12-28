@@ -1,0 +1,15 @@
+# AWS (EKS): disco EBS gp3, ALB, IRSA para S3 e Amazon Bedrock.
+persistence:
+  storageClass: gp3
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/lakeforge-cliente
+ingress:
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:sa-east-1:123456789012:certificate/troque-me
+  tls:
+    enabled: false   # TLS terminado no ALB (ACM)

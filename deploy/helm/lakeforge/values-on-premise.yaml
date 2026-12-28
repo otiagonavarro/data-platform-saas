@@ -1,0 +1,9 @@
+# On-premise (Kubernetes do cliente): storage class local/SAN, ingress NGINX e cert-manager.
+persistence:
+  storageClass: ""   # vazio = storage class padrão do cluster
+ingress:
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: issuer-interno
+    nginx.ingress.kubernetes.io/proxy-body-size: 512m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"

@@ -1,0 +1,15 @@
+services:
+  lakeforge:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Ambiente local de avaliação. Para clientes, use deploy/on-premise ou deploy/helm.
+      LF_SECRET_KEY: ${LF_SECRET_KEY:-somente-para-avaliacao-local-troque-em-producao}
+      LF_CORS_ORIGINS: http://localhost:8000
+      LF_SEED_DEMO: ${LF_SEED_DEMO:-0}
+    volumes:
+      - lakeforge-data:/data
+
+volumes:
+  lakeforge-data:

@@ -1,0 +1,31 @@
+# Implantação on-premise em uma VM/servidor do cliente, com HTTPS via Caddy.
+#   cp .env.example .env && editar && docker compose up -d
+services:
+  lakeforge:
+    image: ${LAKEFORGE_IMAGE:-registry.exemplo.com/lakeforge:0.1.0}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      LF_DATA_DIR: /data
+      LF_CORS_ORIGINS: https://${LAKEFORGE_DOMAIN}
+    volumes:
+      - ${LAKEFORGE_DATA_PATH:-/srv/lakeforge}:/data
+      - ${LAKEFORGE_BACKUP_PATH:-/mnt/backups/lakeforge}:/backups
+      # Compartilhamentos de rede do cliente (origens de ingestão) — cadastre-os como locais externos "local".
+      # - /mnt/erp-exports:/mnt/erp-exports:ro
+    expose: ["8000"]
+
+  proxy:
+    image: caddy:2.8
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      LAKEFORGE_DOMAIN: ${LAKEFORGE_DOMAIN}
+      TLS_SETTING: ${TLS_SETTING:-internal}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [lakeforge]
+
+volumes:
+  caddy-data:

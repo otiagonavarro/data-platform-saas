@@ -1,0 +1,13 @@
+Lakeforge implantado em {{ .Values.publicUrl }}
+
+1. Pegue o token de setup (exigido na primeira tela):
+   kubectl get secret {{ include "lakeforge.secretName" . }} -n {{ .Release.Namespace }} -o jsonpath='{.data.LF_SETUP_TOKEN}' | base64 -d
+
+2. GUARDE uma cópia de LF_SECRET_KEY no cofre do cliente — sem ela, as credenciais gravadas na plataforma não podem ser lidas:
+   kubectl get secret {{ include "lakeforge.secretName" . }} -n {{ .Release.Namespace }} -o jsonpath='{.data.LF_SECRET_KEY}' | base64 -d
+
+3. Abra {{ .Values.publicUrl }}, conclua o assistente de setup e siga Administração → Prontidão.
+{{- if gt (int .Values.replicaCount) 1 }}
+
+ATENÇÃO: replicaCount > 1 não é suportado (motor in-process com disco ReadWriteOnce).
+{{- end }}

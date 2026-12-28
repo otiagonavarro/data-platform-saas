@@ -1,0 +1,84 @@
+# Valores comuns a todos os destinos. Use junto com values-aws.yaml, values-azure.yaml,
+# values-gcp.yaml ou values-on-premise.yaml.
+
+image:
+  repository: registry.exemplo.com/lakeforge
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# O motor (DuckDB) roda dentro do processo: a plataforma é uma única réplica com disco
+# de bloco dedicado (ReadWriteOnce). Não aumente este valor.
+replicaCount: 1
+
+# URL pública HTTPS da plataforma (CORS e mensagens do setup).
+publicUrl: https://lakeforge.exemplo.com.br
+
+persistence:
+  size: 200Gi
+  storageClass: ""        # definido por destino (gp3, managed-csi-premium, premium-rwo...)
+  accessMode: ReadWriteOnce
+
+# Volume opcional só para backups (outro disco, NFS ou bucket montado via CSI).
+backups:
+  enabled: false
+  existingClaim: ""
+  storageClass: ""
+  size: 400Gi
+  mountPath: /backups
+
+secrets:
+  # Use um Secret existente (recomendado: sincronizado do cofre do cliente via External Secrets)
+  # com as chaves LF_SECRET_KEY, LF_SETUP_TOKEN e, opcionalmente, ANTHROPIC_API_KEY.
+  existingSecret: ""
+  # Se vazio, o chart gera valores aleatórios uma vez e os preserva em upgrades.
+  secretKey: ""
+  setupToken: ""
+
+env:
+  LF_SCHEDULER: "1"
+  LF_SEED_DEMO: "0"
+extraEnv: []
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}         # IRSA / Workload Identity, por destino
+
+podLabels: {}
+podAnnotations: {}
+
+podSecurityContext:
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  runAsNonRoot: true
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop: ["ALL"]
+
+resources:
+  requests:
+    cpu: "2"
+    memory: 8Gi
+  limits:
+    memory: 16Gi
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: ""
+  annotations: {}
+  host: lakeforge.exemplo.com.br
+  tls:
+    enabled: true
+    secretName: lakeforge-tls
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

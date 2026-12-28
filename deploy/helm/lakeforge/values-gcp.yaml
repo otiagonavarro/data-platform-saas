@@ -1,0 +1,13 @@
+# Google Cloud (GKE): Persistent Disk SSD, Workload Identity para GCS e Vertex AI.
+persistence:
+  storageClass: premium-rwo
+serviceAccount:
+  annotations:
+    iam.gke.io/gcp-service-account: lakeforge@projeto-do-cliente.iam.gserviceaccount.com
+ingress:
+  className: gce
+  annotations:
+    kubernetes.io/ingress.global-static-ip-name: lakeforge-ip
+    networking.gke.io/managed-certificates: lakeforge-cert
+  tls:
+    enabled: false   # certificado gerenciado pelo Google

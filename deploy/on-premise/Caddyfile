@@ -1,0 +1,14 @@
+{$LAKEFORGE_DOMAIN} {
+	# "internal" usa a CA do próprio Caddy (rede interna); troque por um e-mail para Let's Encrypt
+	# ou aponte para o certificado corporativo: tls /certs/cert.pem /certs/key.pem
+	tls {$TLS_SETTING}
+	encode gzip
+	request_body {
+		max_size 600MB
+	}
+	reverse_proxy lakeforge:8000 {
+		transport http {
+			read_timeout 10m
+		}
+	}
+}
